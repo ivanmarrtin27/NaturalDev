@@ -1,72 +1,79 @@
 # NaturalDev
 
-Entiende y arranca cualquier proyecto en lenguaje natural.
+Un ingeniero de apoyo que te llevas a cualquier IDE y a cualquier agente.
 
-> **Estado:** repositorio privado, en fase de diseño. Todavía no hay código de producto ni nada publicado.
+> **Estado:** repositorio privado, primera versión. No es un programa que se instale: son instrucciones y conocimiento en Markdown.
 
-## El problema
+## Qué es
 
-Abres un proyecto que no es tuyo (o uno tuyo de hace seis meses) y pierdes un buen rato averiguando qué es, qué hay que instalar, qué comando lo arranca y por qué falla. El README suele estar incompleto o desactualizado.
+Cada vez que empiezas una conversación nueva con un agente, hay que volver a contarle cómo quieres las cosas, y los fallos que ya te corrigieron se repiten. NaturalDev guarda ambas cosas en archivos que cualquier agente puede leer:
 
-## La idea
+- **Cómo trabajar:** leer enunciado y rúbrica, preguntar solo lo que falte, hacer la tarea, revisarla a fondo y explicarla si se lo pides.
+- **Qué se ha aprendido:** reglas para no repetir errores.
 
-NaturalDev será una herramienta de línea de comandos (nombre provisional: `natdev`) que lee un repositorio y responde en lenguaje claro, en español o inglés:
-
-- **¿Qué es esto y cómo lo arranco?** (`natdev explain`)
-- **¿Qué me falta en esta máquina?** (`natdev doctor`)
-
-Cada afirmación irá acompañada de su **evidencia** (el archivo del que sale). Si algo no se puede deducir, lo dirá en vez de inventarlo.
-
-Ejemplo de lo que se busca (ilustrativo, aún no funciona):
-
-```text
-$ natdev doctor
-Proyecto web con Node.
-
-  OK     Node instalado y compatible        (package.json: engines.node)
-  FALTA  Dependencias sin instalar          (no existe node_modules/)
-  FALTA  Variable DATABASE_URL sin definir  (.env.example)
-
-Siguiente paso: npm install
-```
+Cubre Java (con Programación de Servicios y Procesos, PSP, y Acceso a Datos, AD), Python, JavaScript/TypeScript, C#, un archivo para cualquier otro lenguaje e informes en Google Docs. Las reglas de Java, PSP y AD salen de correcciones reales; las del resto son principios y fallos típicos.
 
 ## Para quién
 
-- **Iván**, para retomar sus proyectos sin tener que recordar cómo funcionaba cada uno.
-- Quien se incorpora a un repositorio ajeno.
-- Estudiantes y personas que están aprendiendo y se atascan antes de llegar al código.
-- Mantenedores que quieren comprobar si su proyecto se entiende desde cero.
+- Su autor, para sus prácticas y proyectos.
+- Otras personas que estudian o programan y quieren el mismo apoyo. Si aún no tienen nada aprendido, el agente parte de las buenas prácticas y del enunciado.
 
-## Principios
+## Cómo usarlo fuera de Cursor (o en cualquier parte)
 
-- **Local primero:** la versión inicial no necesita IA, cuenta ni conexión, y no envía datos fuera.
-- **Solo lectura:** no modifica archivos ni ejecuta código del proyecto analizado.
-- **Verificable:** sin evidencia no hay afirmación.
+Ten el repositorio clonado. Instrucciones cortas en [LEEME.md](LEEME.md).
 
-## Qué no es
+**1. Abrir este repositorio en el IDE.** Pide al agente que lea `AGENTS.md` y `conocimiento/`, pásale el enunciado y la rúbrica e indica la carpeta donde va la tarea.
 
-No es un orquestador de agentes de código, ni un IDE, ni un sistema de aprobaciones humanas para agentes. Es una herramienta para que las personas entiendan y arranquen proyectos.
+**2. Trabajar en el proyecto de la tarea y apuntar a NaturalDev** (recomendado: el conocimiento queda en un solo sitio):
 
-## Estructura
+```text
+Lee y sigue <ruta>/NaturalDev/AGENTS.md. Este es el enunciado y esta la rúbrica: ...
+```
+
+Para no repetirlo, pon esa primera frase en el archivo de instrucciones del proyecto (`AGENTS.md` o el que use tu herramienta). Si ya existe, añade la línea sin borrar lo que hay.
+
+**3. Copiarlo.** Si el agente no puede leer fuera del proyecto, copia `AGENTS.md` **y** la carpeta `conocimiento/` juntos. Lo que se aprenda ahí tendrás que devolverlo a este repositorio. Al entregar, incluye solo lo que pida el enunciado.
+
+**Chat sin acceso a archivos:** adjunta `AGENTS.md`, `conocimiento/general.md` y los archivos de `conocimiento/` que apliquen.
+
+Algunas herramientas leen `AGENTS.md` solas; si la tuya no, basta con pedírselo. En Cursor hay además una skill (`.cursor/skills/naturaldev/`), un extra que solo remite a estos mismos archivos.
+
+## Contenido
 
 ```text
 NaturalDev/
-├── docs/
-│   └── PLAN.md        Plan del producto y del código
-├── src/
-│   ├── cli/           Comandos y argumentos
-│   ├── detectors/     Extraen hechos del repositorio
-│   ├── checks/        Comparan esos hechos con la máquina
-│   └── report/        Redactan la respuesta
-└── tests/
-    └── fixtures/      Proyectos de ejemplo para las pruebas
+├── LEEME.md                     Cómo usarlo en cualquier IDE o chat
+├── AGENTS.md                    Instrucciones para cualquier agente
+├── conocimiento/
+│   ├── README.md                Índice y cómo guardar correcciones
+│   ├── general.md               Principios cuando no hay nada previo
+│   ├── estilo-codigo.md         Código claro, como el de clase
+│   ├── cualquier-lenguaje.md    Reglas para todo código
+│   ├── java-psp-ad.md           Reglas de Java, PSP y AD
+│   ├── segundo-trimestre.md     Riesgos previsibles de PSP y AD
+│   ├── python.md
+│   ├── javascript-typescript.md
+│   ├── csharp.md
+│   ├── revision-entrega.md      Lista de revisión
+│   ├── google-docs.md           Redacción, formato y paso a PDF
+│   └── plantilla-informe.md     Plantilla para pegar en Google Docs
+└── docs/
+    └── PLAN.md                  Plan del producto
 ```
 
-## Próximos pasos
+## Cuando llegue una corrección
 
-1. Cerrar las preguntas abiertas de [docs/PLAN.md](docs/PLAN.md).
-2. Montar la base de TypeScript y las pruebas.
-3. Construir `explain` y `doctor` para proyectos Node.
+El texto completo se guarda en el repositorio privado de la asignatura y aquí solo la lección reutilizable. El procedimiento está en [conocimiento/README.md](conocimiento/README.md).
+
+## Privacidad
+
+Aquí solo hay reglas. Las correcciones, notas y material de cada curso se guardan en repositorios de apuntes aparte, que deben ser privados, y no se copian a este.
+
+## Siguientes pasos
+
+1. Usarlo en la próxima tarea de PSP o AD y anotar qué le falta.
+2. Probarlo con un agente distinto y en otro IDE.
+3. Ver [docs/PLAN.md](docs/PLAN.md) para las fases siguientes.
 
 ## Licencia
 

@@ -1,101 +1,85 @@
-# Plan inicial de NaturalDev
-
-Estado: **propuesta**. Antes de escribir código de producto hay que validar este documento y responder las [preguntas abiertas](#preguntas-abiertas).
+# Plan de NaturalDev
 
 ## 1. Objetivo
 
-Que una persona pase de «acabo de clonar esto» a «lo tengo funcionando» sabiendo qué hace cada paso.
+Que cualquier agente, en cualquier IDE, se comporte como un ingeniero de apoyo que ya conoce a quien ayuda: entiende la tarea, pregunta solo lo necesario, la hace, la revisa, la explica y aprende de ella.
 
-## 2. Concepto
+Sustituye al plan anterior (una CLI `natdev` para explicar y diagnosticar repositorios), que queda descartado.
 
-Una CLI (`natdev`, nombre provisional) que analiza un repositorio local y explica en lenguaje natural qué es, cómo se arranca y qué falta en la máquina, citando de dónde sale cada dato.
+## 2. Qué es el producto
 
-### Diferencia frente a lo que ya existe
-
-| Alternativa | Limitación que NaturalDev intenta cubrir |
+| Pieza | Para qué |
 |---|---|
-| README del proyecto | Puede estar incompleto o desactualizado |
-| Devcontainers o gestores de versiones | Sirven si el proyecto ya los ha configurado |
-| Preguntar a un asistente de IA | La respuesta puede variar o inventarse comandos |
+| [AGENTS.md](../AGENTS.md) | La forma de trabajar |
+| [conocimiento/](../conocimiento/README.md) | Lo aprendido, como reglas reutilizables |
+| `.cursor/skills/naturaldev/` | Acceso cómodo desde Cursor; solo remite a lo anterior |
 
-El riesgo principal es precisamente el último: un asistente de IA ya puede responder «¿cómo arranco esto?». NaturalDev solo merece la pena si es **determinista, funciona sin conexión y demuestra cada afirmación**. Si en las pruebas reales no aporta más que preguntar a un asistente, habrá que replantear el enfoque.
+Decisiones:
 
-No entra en el alcance: orquestar agentes de código, hacer de IDE ni gestionar aprobaciones para agentes.
+- **La fuente de verdad son los Markdown del repositorio.** Lo que se añada para una herramienta concreta apunta a ellos y no los copia.
+- **Sin código propio de momento.** No hay CLI, servidor ni instalación.
+- **Reglas, no soluciones.** No se guardan entregas, notas, correcciones literales ni datos personales.
 
-## 3. Comandos
+No es un orquestador de agentes, un IDE ni un almacén de prácticas resueltas.
 
-| Comando | Qué responde | Versión |
-|---|---|---|
-| `natdev explain [ruta]` | Qué es el proyecto, stack y pasos para arrancarlo | 0.1 |
-| `natdev doctor [ruta]` | Qué falta: herramientas, versiones, dependencias, variables | 0.1 |
-| `natdev explain --json` | La misma información para otras herramientas | 0.2 |
-| `natdev ask "¿cómo paso los tests?"` | Preguntas libres sobre los hechos detectados | 0.3 |
-
-## 4. Arquitectura
+## 3. Ciclo de trabajo
 
 ```text
-repositorio ──► detectors ──► modelo de hechos ──► checks ──► report ──► terminal
+enunciado + rúbrica + lo aprendido
+        │
+        ├─ falta algo que bloquea ──► preguntar
+        ▼
+      hacer ──► revisar ──► entregar (y explicar si se pide)
+                                │
+        corrección del profesor ┘──► nuevas reglas en conocimiento/
 ```
 
-- **`src/detectors/`**: leen archivos (`package.json`, lockfiles, `.env.example`, `README`...) y producen hechos. No ejecutan nada del proyecto.
-- **`src/checks/`**: comparan los hechos con la máquina (¿está la herramienta?, ¿coincide la versión?, ¿están las dependencias?).
-- **`src/report/`**: convierte hechos y resultados en texto claro, con plantillas en español e inglés.
-- **`src/cli/`**: argumentos, códigos de salida y formato.
+## 4. Fases
 
-Cada hecho lleva su procedencia:
+### Fase 1: Java, PSP y AD (actual)
 
-```json
-{
-  "tipo": "comando.arranque",
-  "valor": "npm run dev",
-  "evidencia": { "archivo": "package.json", "clave": "scripts.dev" },
-  "certeza": "declarado"
-}
-```
+- [x] Instrucciones portables
+- [x] Primeras reglas sacadas de las correcciones recibidas
+- [x] Lista de revisión y guía de estilo
+- [x] Riesgos previsibles del 2.º trimestre, a partir de errores del 1.º
+- [x] Procedimiento para guardar cada corrección nueva
+- [ ] Usarlo en una tarea nueva completa de PSP o AD
+- [ ] Probarlo con un segundo agente e IDE
+- [ ] Ajustar las reglas con la siguiente corrección
 
-`certeza` distingue lo **declarado** en un archivo de lo **deducido** por convención.
+**Se da por buena si:** el agente hace una tarea nueva sin que haya que repetirle cómo trabajar, pregunta solo lo necesario y la corrección no repite fallos ya apuntados.
 
-## 5. Stack propuesto
+### Fase 2: Otros lenguajes
 
-- **TypeScript sobre Node 22 o superior.**
-- Argumentos con `util.parseArgs` y pruebas con `node:test`, ambos integrados en Node, para tener las mínimas dependencias posibles.
-- Sin base de datos, sin servidor y sin IA en 0.1 y 0.2.
+- [x] Reglas para cualquier lenguaje
+- [x] Archivos base de Python, JavaScript/TypeScript y C#
+- [ ] Ajustarlos con tareas reales
 
-Rust sería la alternativa si fuera prioritario repartir un único ejecutable sin requerir Node.
+**Se da por buena si:** una tarea en otro lenguaje se resuelve sin arrastrar costumbres de Java.
 
-## 6. Seguridad y privacidad
+### Fase 3: Google Docs
 
-- Nunca ejecutar scripts del repositorio analizado. Las comprobaciones solo llaman a una lista cerrada de herramientas (por ejemplo, `node --version`), resueltas desde el `PATH` y nunca desde la carpeta analizada.
-- De los archivos `.env` se leen solo los nombres de las variables; los valores no se guardan ni se muestran.
-- Sin telemetría.
-- Si en 0.3 se usa un modelo de IA, será opcional, se avisará de qué se envía y nunca se incluirán secretos.
+- [x] Guía de redacción, formato y paso a PDF
+- [x] Plantilla de informe
+- [ ] Probarlas con un informe real y ajustarlas
+- [ ] Recoger lo que pida cada profesor sobre formato
+- [ ] Trabajar sobre el documento con las herramientas de Drive del agente, si las tiene
 
-## 7. Hitos
+### Fase 4: Interfaces
 
-### 0.1 — Proyectos Node
-- [ ] Base de TypeScript, pruebas y `package.json` con `"private": true`
-- [ ] Detectores de `package.json`, lockfiles y `.env.example`
-- [ ] Comprobaciones de Node, gestor de paquetes, dependencias y variables
-- [ ] `explain` y `doctor` en español
-- [ ] Proyectos de ejemplo en `tests/fixtures/`
+Solo cuando los archivos se queden cortos: por ejemplo, una forma cómoda de añadir lecciones, o que otras personas empiecen con su propio conocimiento.
 
-**Se da por buena si:** en 5 proyectos reales se llega a arrancarlos siguiendo su salida, y no hace ninguna afirmación falsa.
+## 5. Antes de compartirlo con más gente
 
-### 0.2 — Más stacks
-- [ ] Python y Rust
-- [ ] Salida `--json`
-- [ ] Salida en inglés
-- [ ] Repositorios con varios proyectos dentro
+- [ ] Revisar que no haya datos personales ni material de terceros, también en el historial.
+- [ ] Separar las reglas generales de las que son **(curso)**.
+- [ ] Decidir si cada usuario tiene su copia o hay una parte común.
 
-### 0.3 — Preguntas en lenguaje natural
-- [ ] `natdev ask` sobre el modelo de hechos
-- [ ] Modelo de IA opcional, siempre citando evidencia
+## 6. Pendiente de limpiar
 
-### Más adelante
-Extensión de editor, aviso en CI cuando el README contradiga al proyecto y publicación del paquete (comprobando antes que el nombre esté libre).
+Las carpetas `src/` y `tests/` son restos del plan anterior y solo contienen `.gitkeep`. Se pueden eliminar.
 
 ## Preguntas abiertas
 
-1. ¿Te encaja este enfoque, o prefieres otro (por ejemplo, notas de ingeniería o generación de proyectos nuevos)?
-2. ¿Qué stacks usan tus proyectos? Eso decide qué se soporta primero.
-3. ¿TypeScript/Node, o prefieres Rust para distribuir un único ejecutable?
+1. ¿Qué lenguaje o módulo necesitará primero reglas salidas de tareas reales?
+2. ¿Los futuros usuarios comparten `conocimiento/` o cada uno lleva el suyo?
